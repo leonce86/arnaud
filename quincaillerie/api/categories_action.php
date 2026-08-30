@@ -1,58 +1,60 @@
 <?php
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/auth.php';
-header('Content-Type: application/json; charset=utf-8');
-
-if (!estConnecte()) {
-    echo json_encode(['succes' => false, 'message' => 'Session expirée. Veuillez vous reconnecter.']);
-    exit;
-}
+require_once __DIR__ . '/../includes/securite.php';
 
 $action = $_POST['action'] ?? '';
 
+// La suppression définitive est irréversible : réservée aux administrateurs.
+exigerRequeteApi($action === 'supprimer_definitivement');
+
 try {
     if ($action === 'ajouter' || $action === 'modifier') {
-        $nom = trim($_POST['nom'] ?? '');
+        $nom         = trim($_POST['nom'] ?? '');
         $description = trim($_POST['description'] ?? '');
-        $icone = trim($_POST['icone'] ?? 'bi-tools');
+        $icone       = trim($_POST['icone'] ?? '') ?: 'bi-tools';
 
         if ($nom === '') {
-            echo json_encode(['succes' => false, 'message' => 'Le nom de la catégorie est obligatoire.']);
-            exit;
+            repondreJson(false, 'Le nom de la catégorie est obligatoire.');
+        }
+        // L'icône est injectée telle quelle dans un attribut class Bootstrap :
+        // on la restreint au format « bi-nom-icone ».
+        if (!preg_match('/^bi-[a-z0-9-]{1,45}$/', $icone)) {
+            $icone = 'bi-tools';
         }
 
         if ($action === 'ajouter') {
-            $stmt = $pdo->prepare("INSERT INTO categories (nom, description, icone) VALUES (?, ?, ?)");
-            $stmt->execute([$nom, $description, $icone ?: 'bi-tools']);
-            echo json_encode(['succes' => true, 'message' => 'Catégorie ajoutée avec succès.']);
-        } else {
-            $id = (int)($_POST['id'] ?? 0);
-            $stmt = $pdo->prepare("UPDATE categories SET nom = ?, description = ?, icone = ? WHERE id = ?");
-            $stmt->execute([$nom, $description, $icone ?: 'bi-tools', $id]);
-            echo json_encode(['succes' => true, 'message' => 'Catégorie modifiée avec succès.']);
+            $pdo->prepare("INSERT INTO categories (nom, description, icone) VALUES (?, ?, ?)")
+                ->execute([$nom, $description, $icone]);
+            repondreJson(true, 'Catégorie ajoutée avec succès.');
         }
+
+        $id = (int)($_POST['id'] ?? 0);
+        if ($id <= 0) {
+            repondreJson(false, 'Catégorie introuvable.');
+        }
+        $pdo->prepare("UPDATE categories SET nom = ?, description = ?, icone = ? WHERE id = ?")
+            ->execute([$nom, $description, $icone, $id]);
+        repondreJson(true, 'Catégorie modifiée avec succès.');
 
     } elseif ($action === 'supprimer') {
         $id = (int)($_POST['id'] ?? 0);
-        $stmt = $pdo->prepare("UPDATE categories SET supprime = 1, date_suppression = NOW() WHERE id = ?");
-        $stmt->execute([$id]);
-        echo json_encode(['succes' => true, 'message' => 'Catégorie envoyée à la corbeille.']);
+        $pdo->prepare("UPDATE categories SET supprime = 1, date_suppression = NOW() WHERE id = ?")->execute([$id]);
+        repondreJson(true, 'Catégorie envoyée à la corbeille.');
 
     } elseif ($action === 'restaurer') {
         $id = (int)($_POST['id'] ?? 0);
-        $stmt = $pdo->prepare("UPDATE categories SET supprime = 0, date_suppression = NULL WHERE id = ?");
-        $stmt->execute([$id]);
-        echo json_encode(['succes' => true, 'message' => 'Catégorie restaurée avec succès.']);
+        $pdo->prepare("UPDATE categories SET supprime = 0, date_suppression = NULL WHERE id = ?")->execute([$id]);
+        repondreJson(true, 'Catégorie restaurée avec succès.');
 
     } elseif ($action === 'supprimer_definitivement') {
         $id = (int)($_POST['id'] ?? 0);
-        $stmt = $pdo->prepare("DELETE FROM categories WHERE id = ?");
-        $stmt->execute([$id]);
-        echo json_encode(['succes' => true, 'message' => 'Catégorie supprimée définitivement.']);
+        $pdo->prepare("DELETE FROM categories WHERE id = ?")->execute([$id]);
+        repondreJson(true, 'Catégorie supprimée définitivement.');
 
     } else {
-        echo json_encode(['succes' => false, 'message' => 'Action inconnue.']);
+        repondreJson(false, 'Action inconnue.');
     }
 } catch (PDOException $e) {
-    echo json_encode(['succes' => false, 'message' => 'Erreur base de données : ' . $e->getMessage()]);
+    erreurTechnique($e, "L'opération n'a pas pu être effectuée. Réessayez.");
 }

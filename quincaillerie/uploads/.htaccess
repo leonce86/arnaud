@@ -1,1 +1,22 @@
 Options -Indexes
+
+# Aucun script ne doit s'executer depuis ce dossier : une image piegee
+# deposee ici serait sinon interpretee par le serveur.
+# Les directives php_flag sont encadrees par <IfModule> car elles
+# provoquent une erreur 500 sur les serveurs en PHP-FPM/CGI.
+<IfModule mod_php.c>
+  php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+  php_flag engine off
+</IfModule>
+
+<FilesMatch "\.(php|php[0-9]|phtml|phps|phar|pl|py|cgi|sh|htaccess)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>

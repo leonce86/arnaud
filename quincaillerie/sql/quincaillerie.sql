@@ -18,6 +18,7 @@ CREATE TABLE utilisateurs (
 ) ENGINE=InnoDB;
 
 -- Compte admin par défaut : email admin@quincaillerie.local / mot de passe : admin123
+-- ⚠ À changer dès la première connexion depuis la page « Mon compte ».
 INSERT INTO utilisateurs (nom, email, mot_de_passe, role) VALUES
 ('Administrateur', 'admin@quincaillerie.local', '$2y$10$R0QZFDGuuT3.21h66cq42OzpXeK5NutG807lTIlTM3rXVXWvLoncm', 'admin');
 -- Hash correspondant à "admin123" (bcrypt)
@@ -120,6 +121,19 @@ CREATE TABLE sauvegardes (
     date_creation TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
+
+-- ---------------------------------------------------------
+-- Tentatives de connexion échouées (protection contre la
+-- recherche de mot de passe par essais successifs)
+-- ---------------------------------------------------------
+CREATE TABLE tentatives_connexion (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    ip VARCHAR(45) NOT NULL,
+    email VARCHAR(150) DEFAULT NULL,
+    date_tentative TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_tentatives_ip_date (ip, date_tentative)
+) ENGINE=InnoDB;
+
 -- ---------------------------------------------------------
 -- Index utiles
 -- ---------------------------------------------------------
@@ -128,3 +142,5 @@ CREATE INDEX idx_produits_supprime ON produits(supprime);
 CREATE INDEX idx_categories_supprime ON categories(supprime);
 CREATE INDEX idx_ventes_date ON ventes(date_vente);
 CREATE INDEX idx_vente_details_vente ON vente_details(vente_id);
+CREATE INDEX idx_depenses_date ON depenses(date_depense);
+CREATE INDEX idx_produits_nom ON produits(nom);

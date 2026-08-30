@@ -1,38 +1,46 @@
 <?php
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/auth.php';
-header('Content-Type: application/json; charset=utf-8');
-
-if (!estConnecte()) {
-    echo json_encode(['succes' => false, 'message' => 'Session expirée.']);
-    exit;
-}
+require_once __DIR__ . '/../includes/securite.php';
 
 $action = $_POST['action'] ?? '';
 
+// Effacer une dépense fausse la comptabilité : réservé aux administrateurs.
+exigerRequeteApi($action === 'supprimer');
+
 try {
     if ($action === 'ajouter') {
-        $libelle = trim($_POST['libelle'] ?? '');
-        $categorie = trim($_POST['categorie_depense'] ?? 'Divers');
-        $montant = (float)($_POST['montant'] ?? 0);
-        $date = $_POST['date_depense'] ?? date('Y-m-d');
+        $libelle   = trim($_POST['libelle'] ?? '');
+        $categorie = trim($_POST['categorie_depense'] ?? '') ?: 'Divers';
+        $montant   = (float)($_POST['montant'] ?? 0);
+        $date      = $_POST['date_depense'] ?? '';
 
-        if ($libelle === '' || $montant <= 0) {
-            echo json_encode(['succes' => false, 'message' => 'Libellé et montant valides requis.']);
-            exit;
+        if ($libelle === '') {
+            repondreJson(false, 'Le libellé de la dépense est obligatoire.');
+        }
+        if ($montant <= 0) {
+            repondreJson(false, 'Le montant doit être supérieur à zéro.');
         }
 
-        $stmt = $pdo->prepare("INSERT INTO depenses (libelle, montant, categorie_depense, date_depense) VALUES (?,?,?,?)");
-        $stmt->execute([$libelle, $montant, $categorie ?: 'Divers', $date]);
-        echo json_encode(['succes' => true, 'message' => 'Dépense enregistrée.']);
+        // Une date mal formée était insérée telle quelle et devenait
+        // « 0000-00-00 », faussant tous les totaux mensuels.
+        $dateObjet = DateTime::createFromFormat('Y-m-d', $date);
+        if (!$dateObjet || $dateObjet->format('Y-m-d') !== $date) {
+            $date = date('Y-m-d');
+        }
+
+        $pdo->prepare("INSERT INTO depenses (libelle, montant, categorie_depense, date_depense) VALUES (?,?,?,?)")
+            ->execute([$libelle, $montant, $categorie, $date]);
+        repondreJson(true, 'Dépense enregistrée.');
 
     } elseif ($action === 'supprimer') {
         $id = (int)($_POST['id'] ?? 0);
         $pdo->prepare("DELETE FROM depenses WHERE id = ?")->execute([$id]);
-        echo json_encode(['succes' => true, 'message' => 'Dépense supprimée.']);
+        repondreJson(true, 'Dépense supprimée.');
+
     } else {
-        echo json_encode(['succes' => false, 'message' => 'Action inconnue.']);
+        repondreJson(false, 'Action inconnue.');
     }
 } catch (PDOException $e) {
-    echo json_encode(['succes' => false, 'message' => 'Erreur : ' . $e->getMessage()]);
+    erreurTechnique($e, "L'opération n'a pas pu être effectuée. Réessayez.");
 }

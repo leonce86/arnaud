@@ -3,16 +3,26 @@ require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/sauvegarde.php';
 
-if (!estConnecte()) { http_response_code(403); exit('Accès refusé'); }
+exigerConnexion();
 
 $nomFichier = 'quincaillerie_rapport_' . date('Y-m-d_His') . '.pdf';
-$dossierTmp = sys_get_temp_dir() . '/' . $nomFichier;
+$chemin     = sys_get_temp_dir() . '/' . $nomFichier;
 
-genererRapportPDF($pdo, $dossierTmp);
+try {
+    genererRapportPDF($pdo, $chemin);
+} catch (Throwable $e) {
+    error_log('[quincaillerie] Rapport PDF : ' . $e->getMessage());
+    http_response_code(500);
+    exit('Le rapport PDF n\'a pas pu être généré.');
+}
 
 $pdo->prepare("INSERT INTO sauvegardes (fichier, type, statut) VALUES (?, 'pdf', 'reussi')")->execute([$nomFichier]);
 
 header('Content-Type: application/pdf');
 header('Content-Disposition: attachment; filename="' . $nomFichier . '"');
-readfile($dossierTmp);
-unlink($dossierTmp);
+header('Content-Length: ' . (string)filesize($chemin));
+header('X-Content-Type-Options: nosniff');
+readfile($chemin);
+
+// Le fichier temporaire était laissé sur le serveur si readfile échouait.
+@unlink($chemin);
