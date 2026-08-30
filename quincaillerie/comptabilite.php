@@ -128,25 +128,16 @@ require_once __DIR__ . '/includes/header.php';
 </div>
 
 <script>
-document.getElementById('formDepense').addEventListener('submit', async function(e) {
+document.getElementById('formDepense').addEventListener('submit', async function (e) {
   e.preventDefault();
-  const fd = new FormData(this);
-  fd.append('action', 'ajouter');
-  const res = await fetch('api/depenses_action.php', { method: 'POST', body: fd });
-  const data = await res.json();
-  afficherToast(data.message, data.succes ? 'success' : 'danger');
-  if (data.succes) setTimeout(() => location.reload(), 600);
+  const donnees = new FormData(this);
+  donnees.set('action', 'ajouter');
+  await envoyerEtRafraichir('api/depenses_action.php', donnees);
 });
 
 async function supprimerDepense(id) {
   if (!confirm('Supprimer cette dépense ?')) return;
-  const fd = new FormData();
-  fd.append('action', 'supprimer');
-  fd.append('id', id);
-  const res = await fetch('api/depenses_action.php', { method: 'POST', body: fd });
-  const data = await res.json();
-  afficherToast(data.message, data.succes ? 'success' : 'danger');
-  if (data.succes) setTimeout(() => location.reload(), 600);
+  await envoyerEtRafraichir('api/depenses_action.php', { action: 'supprimer', id });
 }
 </script>
 

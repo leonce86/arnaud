@@ -1,69 +1,154 @@
 # Application de Gestion de Quincaillerie
 
-Application web complète (HTML / CSS / Bootstrap / JS / PHP / MySQL) pour gérer une quincaillerie : catalogue d'articles avec photos, ventes, inventaire, comptabilité, corbeille avec restauration, et sauvegarde de la base de données.
+Application web de gestion pour une quincaillerie : catalogue d'articles avec
+photos, point de vente, inventaire, comptabilité, corbeille avec restauration
+et sauvegarde de la base de données.
 
-## 1. Installation
+## 1. Technologies utilisées
 
-### Sur un serveur local (XAMPP / WAMP / Laragon)
+| Couche | Technologie |
+|---|---|
+| Serveur | **PHP 8** (PDO, requêtes préparées) |
+| Base de données | **MySQL / MariaDB** |
+| Interface | **HTML5**, **CSS3**, **JavaScript** (sans framework) |
+| Template | **[Tabler](https://tabler.io)** — thème d'administration libre (MIT), basé sur Bootstrap 5 |
+| Icônes | **Bootstrap Icons** (MIT) |
+| Rapports PDF | **FPDF** |
+
+Tabler, Bootstrap et les icônes sont **servis depuis le dossier `assets/vendor/`**
+et non depuis un CDN : l'application reste utilisable même sans connexion
+internet, ce qui compte quand le réseau de la boutique est instable.
+
+## 2. Installation
+
+### Serveur local (XAMPP / WAMP / Laragon)
+
 1. Copiez le dossier `quincaillerie` dans `htdocs` (XAMPP) ou `www` (WAMP).
-2. Créez une base de données en important le fichier `sql/quincaillerie.sql` via phpMyAdmin (il crée la base `quincaillerie` automatiquement).
-3. Vérifiez les identifiants dans `config/database.php` (par défaut : `root` sans mot de passe, adapté à XAMPP/WAMP).
+2. Importez `sql/quincaillerie.sql` via phpMyAdmin (la base est créée automatiquement).
+3. Copiez `config/config.local.exemple.php` en `config/config.local.php` et
+   renseignez vos identifiants de base de données.
 4. Ouvrez `http://localhost/quincaillerie/login.php`.
 
-### Sur un hébergement mutualisé (ex : 000webhost)
-1. Créez une base de données MySQL depuis le panneau d'hébergement, notez le nom, l'utilisateur et le mot de passe.
-2. Importez `sql/quincaillerie.sql` via phpMyAdmin.
-3. Modifiez `config/database.php` avec les identifiants fournis par l'hébergeur.
-4. Uploadez tous les fichiers du dossier `quincaillerie` via FTP ou le gestionnaire de fichiers.
-5. Assurez-vous que le dossier `uploads/` est accessible en écriture (permissions 755 ou 777 selon l'hébergeur).
+### Hébergement mutualisé (000webhost, o2switch, PlanetHoster…)
 
-## 2. Connexion par défaut
+1. Créez une base MySQL depuis le panneau d'hébergement.
+2. Importez `sql/quincaillerie.sql` via phpMyAdmin.
+3. Créez `config/config.local.php` à partir du fichier d'exemple et renseignez-y
+   les identifiants fournis par l'hébergeur.
+4. Envoyez tous les fichiers par FTP.
+5. Rendez le dossier `uploads/` accessible en écriture (permissions 755, ou 775
+   si l'hébergeur l'exige).
+
+### Mise à jour depuis la version précédente
+
+Si vous aviez déjà installé l'application, importez **`sql/migration_v2.sql`**
+(une seule fois) : il ajoute la table anti-force-brute et deux index, sans
+toucher à vos données.
+
+## 3. Première connexion
 
 - **Email :** `admin@quincaillerie.local`
 - **Mot de passe :** `admin123`
 
-⚠️ Changez ce mot de passe dès la première connexion (directement dans la base de données, en générant un nouveau hash avec `password_hash()`), ou ajoutez une page de gestion des utilisateurs si besoin.
+Changez ce mot de passe immédiatement depuis la page **« Mon compte »**. Tant
+qu'il n'est pas changé, un avertissement s'affiche sur la page de connexion ; il
+disparaît de lui-même une fois le mot de passe modifié.
 
-## 3. Fonctionnalités incluses
+## 4. Fonctionnalités
 
-- **Catégories** : création, modification, suppression (vers la corbeille) — 12 catégories pré-remplies adaptées à une quincaillerie au Burkina Faso.
-- **Matériel disponible** : ajout/modification/suppression d'articles avec photo, prix d'achat/vente, quantité en stock, seuil d'alerte, filtrage par catégorie et recherche.
-- **Vendre** : interface de vente rapide (façon point de vente), panier, décrément automatique du stock, choix du mode de paiement, génération d'un reçu imprimable.
-- **Inventaire des ventes** : historique filtrable par plage de dates, total de la période, détail de chaque vente (reçu).
-- **Comptabilité** : suivi des dépenses, calcul automatique du chiffre d'affaires, coût des marchandises vendues et bénéfice net par mois.
-- **Corbeille** : les catégories et articles supprimés sont conservés 1 an avant suppression définitive automatique ; restauration possible à tout moment pendant cette période.
-- **Sauvegarde / Restauration** :
-  - Téléchargement manuel d'un export SQL complet et d'un rapport PDF, à tout moment, depuis la page "Sauvegarde".
-  - Sauvegarde automatique programmable (`cron_backup.php`) qui envoie SQL + PDF par email — voir instructions dans la page "Sauvegarde" de l'application.
-  - Restauration de la base à partir d'un fichier `.sql` (réservé aux administrateurs).
+- **Tableau de bord** : ventes du jour et du mois, **valeur actuelle du stock**
+  (au prix de vente, avec le coût d'achat et la marge encore en rayon),
+  **bénéfice du mois** et **bénéfice total cumulé**, alertes de stock bas et
+  dernières ventes.
+- **Catégories** : création, modification, suppression vers la corbeille,
+  sélecteur d'icônes. 12 catégories pré-remplies adaptées à une quincaillerie.
+- **Matériel disponible** : articles avec photo, prix d'achat et de vente,
+  quantité, seuil d'alerte, jauge de stock, filtrage et recherche. La marge par
+  article s'affiche pendant la saisie des prix.
+- **Vendre** : point de vente avec panier, décrément automatique du stock,
+  mode de paiement, reçu imprimable affiché immédiatement.
+- **Inventaire des ventes** : historique filtrable par période avec le total et
+  le détail de chaque vente.
+- **Comptabilité** : dépenses, chiffre d'affaires, coût des marchandises
+  vendues et bénéfice net par mois.
+- **Corbeille** : les éléments supprimés sont conservés 1 an et restaurables ;
+  la purge définitive est automatique.
+- **Sauvegarde / Restauration** : export SQL et rapport PDF téléchargeables,
+  sauvegarde automatique par email (`cron_backup.php`), restauration depuis un
+  fichier `.sql` avec copie de secours préalable.
+- **Mon compte** : changement du mot de passe.
 
-## 4. Structure du projet
+## 5. Rôles
+
+| Action | Vendeur | Administrateur |
+|---|:---:|:---:|
+| Vendre, consulter, gérer articles et catégories | oui | oui |
+| Ajouter une dépense | oui | oui |
+| Supprimer une dépense | non | oui |
+| Suppression définitive depuis la corbeille | non | oui |
+| Télécharger l'export SQL complet | non | oui |
+| Restaurer la base de données | non | oui |
+
+## 6. Sécurité
+
+- Requêtes préparées PDO partout ; mots de passe hachés avec `password_hash()`
+  (bcrypt) et ré-hachés automatiquement si le coût par défaut de PHP évolue.
+- **Les prix de vente sont toujours relus en base**, jamais repris du panier
+  envoyé par le navigateur.
+- Jeton anti-CSRF vérifié sur toutes les actions d'écriture.
+- Session : cookie `HttpOnly` + `SameSite=Strict` (+ `Secure` en HTTPS),
+  identifiant régénéré à la connexion, expiration après 1 h d'inactivité.
+- Connexion bloquée 15 minutes après 5 échecs depuis la même adresse IP.
+- Photos : le type réel du fichier est vérifié (pas seulement l'extension) et
+  l'exécution de scripts est interdite dans `uploads/`.
+- Les messages d'erreur techniques sont journalisés côté serveur, jamais
+  affichés au visiteur.
+- `config/config.local.php` contient les identifiants et n'est pas suivi par
+  Git : il ne part ni dans un dépôt, ni dans une archive partagée.
+
+## 7. Structure du projet
 
 ```
 quincaillerie/
-├── api/                    Points d'entrée AJAX (catégories, produits, ventes, dépenses, sauvegarde)
-├── assets/css/style.css    Design (thème atelier/quincaillerie, responsive)
-├── assets/js/script.js     Comportements JS partagés (menu mobile, notifications)
-├── config/database.php     Connexion à la base de données (à adapter)
-├── includes/               Fonctions communes (authentification, en-tête/pied de page, sauvegarde)
-├── sql/quincaillerie.sql   Script de création de la base de données
-├── uploads/                Photos des articles
-├── vendor/fpdf/            Librairie FPDF (génération des rapports PDF)
-├── index.php               Tableau de bord
-├── vendre.php               Point de vente
-├── produits.php             Matériel disponible
-├── categories.php           Gestion des catégories
-├── inventaire.php           Historique des ventes
-├── comptabilite.php         Dépenses et bénéfices
-├── corbeille.php             Éléments supprimés (restauration)
-├── backup.php                Sauvegarde et restauration
-└── cron_backup.php           Script de sauvegarde automatique par email (CRON)
+├── api/                       Points d'entrée AJAX (JSON)
+├── assets/
+│   ├── css/style.css          Styles métier posés sur Tabler
+│   ├── js/script.js           JS partagé (CSRF, notifications)
+│   └── vendor/                Tabler, Bootstrap JS, Bootstrap Icons (locaux)
+├── config/
+│   ├── database.php           Configuration et connexion PDO
+│   └── config.local.exemple.php  Modèle à copier en config.local.php
+├── includes/
+│   ├── auth.php               Session, rôles, corbeille
+│   ├── securite.php           CSRF, réponses JSON, journalisation
+│   ├── fonctions.php          Formatage des montants et des dates
+│   ├── sauvegarde.php         Export SQL et rapport PDF
+│   ├── header.php / footer.php  Gabarit des pages
+├── sql/
+│   ├── quincaillerie.sql      Création de la base
+│   └── migration_v2.sql       Mise à jour d'une installation existante
+├── uploads/                   Photos des articles
+├── vendor/fpdf/               Librairie FPDF
+├── index.php                  Tableau de bord
+├── vendre.php                 Point de vente
+├── produits.php               Matériel disponible
+├── categories.php             Catégories
+├── inventaire.php             Historique des ventes
+├── comptabilite.php           Dépenses et bénéfices
+├── corbeille.php              Éléments supprimés
+├── backup.php                 Sauvegarde et restauration
+├── profil.php                 Mon compte
+└── cron_backup.php            Sauvegarde automatique par email (CRON)
 ```
 
-## 5. Notes techniques
+## 8. Notes techniques
 
-- Toutes les requêtes SQL utilisent des requêtes préparées (PDO) contre les injections SQL.
-- Les mots de passe sont stockés avec `password_hash()` (bcrypt).
-- La suppression est "douce" (`supprime = 1`) pendant 1 an, avant suppression physique automatique (purge exécutée à chaque chargement du tableau de bord ou de la corbeille).
-- Le rapport PDF nécessite l'extension PHP **mbstring**, généralement activée par défaut chez la plupart des hébergeurs.
-- Si votre hébergeur ne permet pas les tâches CRON (offres gratuites), utilisez un service externe gratuit comme **cron-job.org** pour déclencher `cron_backup.php` à intervalle régulier, ou effectuez la sauvegarde manuellement chaque semaine.
+- Le rapport PDF nécessite l'extension PHP **mbstring** (activée par défaut
+  presque partout).
+- Si votre hébergeur ne propose pas de tâche CRON, utilisez un service gratuit
+  comme **cron-job.org** pointant vers
+  `https://votresite.com/cron_backup.php?cle=VOTRE_CLE`, ou effectuez la
+  sauvegarde manuellement depuis la page « Sauvegarde ».
+- Licences des composants inclus : Tabler (MIT), Bootstrap (MIT),
+  Bootstrap Icons (MIT), FPDF (licence permissive). Les fichiers `LICENSE`
+  correspondants sont dans `assets/vendor/`.

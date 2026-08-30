@@ -58,3 +58,6 @@ try {
     http_response_code(503);
     exit('Connexion à la base de données impossible. Contactez l\'administrateur du site.');
 }
+
+// Fonctions d'affichage communes (montants, dates en français).
+require_once __DIR__ . '/../includes/fonctions.php';

@@ -1,0 +1,12 @@
+# Identifiants de connexion : jamais dans le dépôt
+quincaillerie/config/config.local.php
+
+# Photos envoyées par l'utilisateur
+quincaillerie/uploads/*
+!quincaillerie/uploads/.gitkeep
+!quincaillerie/uploads/.htaccess
+
+# Divers
+*.log
+.DS_Store
+Thumbs.db

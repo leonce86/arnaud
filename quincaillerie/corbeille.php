@@ -79,27 +79,15 @@ require_once __DIR__ . '/includes/header.php';
 </div>
 
 <script>
+const endpointPour = (type) => type === 'categorie' ? 'api/categories_action.php' : 'api/produits_action.php';
+
 async function restaurer(type, id) {
-  const endpoint = type === 'categorie' ? 'api/categories_action.php' : 'api/produits_action.php';
-  const fd = new FormData();
-  fd.append('action', 'restaurer');
-  fd.append('id', id);
-  const res = await fetch(endpoint, { method: 'POST', body: fd });
-  const data = await res.json();
-  afficherToast(data.message, data.succes ? 'success' : 'danger');
-  if (data.succes) setTimeout(() => location.reload(), 600);
+  await envoyerEtRafraichir(endpointPour(type), { action: 'restaurer', id });
 }
 
 async function supprimerDef(type, id) {
   if (!confirm('Suppression définitive et irréversible. Continuer ?')) return;
-  const endpoint = type === 'categorie' ? 'api/categories_action.php' : 'api/produits_action.php';
-  const fd = new FormData();
-  fd.append('action', 'supprimer_definitivement');
-  fd.append('id', id);
-  const res = await fetch(endpoint, { method: 'POST', body: fd });
-  const data = await res.json();
-  afficherToast(data.message, data.succes ? 'success' : 'danger');
-  if (data.succes) setTimeout(() => location.reload(), 600);
+  await envoyerEtRafraichir(endpointPour(type), { action: 'supprimer_definitivement', id });
 }
 </script>
 

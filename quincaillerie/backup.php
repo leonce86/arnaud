@@ -16,9 +16,21 @@ require_once __DIR__ . '/includes/header.php';
   </div>
   <p class="text-muted">Téléchargez une copie complète de vos données. Conservez ces fichiers dans votre boîte mail ou sur Google Drive pour pouvoir restaurer en cas de problème.</p>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="api/export_sql.php" class="btn btn-primary"><i class="bi bi-filetype-sql"></i> Télécharger la sauvegarde (.sql)</a>
+    <?php if (estAdmin()): ?>
+      <a href="api/export_sql.php" class="btn btn-primary"><i class="bi bi-filetype-sql"></i> Télécharger la sauvegarde (.sql)</a>
+    <?php else: ?>
+      <button class="btn btn-primary" disabled title="Réservé aux administrateurs">
+        <i class="bi bi-filetype-sql"></i> Télécharger la sauvegarde (.sql)
+      </button>
+    <?php endif; ?>
     <a href="api/export_pdf.php" class="btn btn-outline-primary"><i class="bi bi-filetype-pdf"></i> Télécharger le rapport (.pdf)</a>
   </div>
+  <?php if (!estAdmin()): ?>
+    <p class="text-secondary small mt-2 mb-0">
+      <i class="bi bi-info-circle"></i> L'export SQL contient les comptes utilisateurs : il est réservé aux administrateurs.
+      Le rapport PDF reste accessible à tous.
+    </p>
+  <?php endif; ?>
 </div>
 
 <div class="panel mt-3">
@@ -27,8 +39,10 @@ require_once __DIR__ . '/includes/header.php';
   </div>
   <p class="text-muted">Une sauvegarde automatique (SQL + PDF envoyés par email) peut être programmée via le fichier <code>cron_backup.php</code> inclus dans le projet.</p>
   <ol class="small">
-    <li>Ouvrez <code>cron_backup.php</code> et renseignez votre adresse email dans <code>$emailDestinataire</code>.</li>
-    <li>Changez la clé secrète <code>CLE_SECRETE_BACKUP</code>.</li>
+    <li>Copiez <code>config/config.local.exemple.php</code> en <code>config/config.local.php</code>.</li>
+    <li>Renseignez-y <code>email_sauvegarde</code> (destinataire) et <code>email_expediteur</code>.</li>
+    <li>Renseignez <code>cle_backup</code> avec une clé aléatoire, par exemple obtenue avec
+      <code>php -r "echo bin2hex(random_bytes(24));"</code>. Sans clé, l'appel par URL reste fermé.</li>
     <li>Dans le panneau de votre hébergeur, programmez une tâche CRON quotidienne ou hebdomadaire qui exécute ce fichier — ou utilisez un service gratuit comme <strong>cron-job.org</strong> pointant vers :
       <br><code>https://votresite.com/cron_backup.php?cle=VOTRE_CLE</code>
     </li>
@@ -38,7 +52,7 @@ require_once __DIR__ . '/includes/header.php';
   </div>
 </div>
 
-<?php if (($_SESSION['utilisateur_role'] ?? '') === 'admin'): ?>
+<?php if (estAdmin()): ?>
 <div class="panel mt-3">
   <div class="panel-header">
     <h2><i class="bi bi-arrow-clockwise"></i> Restaurer une sauvegarde</h2>
@@ -79,15 +93,21 @@ require_once __DIR__ . '/includes/header.php';
 
 <script>
 const formRestore = document.getElementById('formRestore');
+
 if (formRestore) {
-  formRestore.addEventListener('submit', async function(e) {
+  formRestore.addEventListener('submit', async function (e) {
     e.preventDefault();
-    if (!confirm('Confirmez-vous vouloir restaurer la base de données à partir de ce fichier ? Cette action est irréversible.')) return;
-    const fd = new FormData(this);
-    const res = await fetch('api/restore_action.php', { method: 'POST', body: fd });
-    const data = await res.json();
-    afficherToast(data.message, data.succes ? 'success' : 'danger');
-    if (data.succes) setTimeout(() => location.reload(), 1000);
+    if (!confirm('Confirmez-vous la restauration de la base à partir de ce fichier ? Les données actuelles seront remplacées.')) return;
+
+    const bouton = this.querySelector('button[type="submit"]');
+    bouton.disabled = true;
+    bouton.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Restauration...';
+
+    const data = await envoyerEtRafraichir('api/restore_action.php', new FormData(this), { recharger: false });
+
+    bouton.disabled = false;
+    bouton.innerHTML = '<i class="bi bi-upload"></i> Restaurer maintenant';
+    if (data.succes) setTimeout(() => location.reload(), 1200);
   });
 }
 </script>
