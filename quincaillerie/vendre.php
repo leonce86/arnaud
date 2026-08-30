@@ -110,7 +110,9 @@ require_once __DIR__ . '/includes/header.php';
 
 <script>
 let panier = [];
-const modalRecu = new bootstrap.Modal(document.getElementById('modalRecu'));
+// bootstrap.bundle.js est chargé en pied de page : l'instance est récupérée
+// au moment de l'affichage du reçu, pas à l'analyse du script.
+const modalRecu = () => bootstrap.Modal.getOrCreateInstance(document.getElementById('modalRecu'));
 
 // ------------------------------------------------------------- Filtrage
 function filtrerCatalogue() {
@@ -273,7 +275,7 @@ async function afficherRecu(venteId) {
   try {
     const reponse = await fetch('api/recu.php?id=' + encodeURIComponent(venteId));
     document.getElementById('contenuRecuVente').innerHTML = await reponse.text();
-    modalRecu.show();
+    modalRecu().show();
   } catch (erreur) {
     console.error(erreur);
     afficherToast('Vente enregistrée (reçu n° ' + venteId + ').', 'success');

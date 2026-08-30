@@ -178,7 +178,9 @@ require_once __DIR__ . '/includes/header.php';
 </div>
 
 <script>
-const modalProduit = new bootstrap.Modal(document.getElementById('modalProduit'));
+// bootstrap.bundle.js est chargé en pied de page : l'instance ne peut pas
+// être créée ici, à l'analyse du script. On la récupère au moment du clic.
+const modalProduit = () => bootstrap.Modal.getOrCreateInstance(document.getElementById('modalProduit'));
 
 function ouvrirProduit(p) {
   const form = document.getElementById('formProduit');
@@ -246,7 +248,7 @@ document.querySelector('.product-grid').addEventListener('click', async (e) => {
   const boutonModifier = e.target.closest('.js-modifier');
   if (boutonModifier) {
     ouvrirProduit(JSON.parse(boutonModifier.dataset.produit));
-    modalProduit.show();
+    modalProduit().show();
     return;
   }
 

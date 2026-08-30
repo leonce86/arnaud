@@ -134,7 +134,7 @@ body {
 
 .panel-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: .75rem;
   margin-bottom: 1rem;
@@ -149,7 +149,17 @@ body {
   font-weight: 600;
 }
 
-.panel-header--wrap { flex-wrap: wrap; }
+.panel-header--wrap {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Sous-titre de carte : précise la période ou l'unité du graphique */
+.panel-sub {
+  margin: .15rem 0 0;
+  font-size: .78rem;
+  color: var(--tblr-secondary);
+}
 
 .filter-bar {
   display: flex;
@@ -193,7 +203,13 @@ body {
   justify-content: center;
   background: var(--tblr-bg-surface-secondary, #f6f7f9);
   color: var(--tblr-secondary);
+  font-size: 1rem;
+}
+
+/* Seule l'icône de remplacement est agrandie, pas les éléments superposés. */
+.product-photo > i {
   font-size: 2rem;
+  opacity: .55;
 }
 
 .product-photo img {
@@ -206,6 +222,11 @@ body {
   position: absolute;
   top: .5rem;
   right: .5rem;
+  /* La vignette impose font-size: 2rem à son icône ; sans cette remise à
+     l'échelle, le badge héritait de cette taille et couvrait la carte. */
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .01em;
 }
 
 .product-body {
@@ -346,6 +367,13 @@ body {
   font-weight: 600;
 }
 
+/* Grille de caisse plus dense que le catalogue : en vente, on veut voir
+   beaucoup d'articles d'un coup plutôt que de grandes fiches. */
+.pos-catalogue .product-grid {
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: .6rem;
+}
+
 .pos-item {
   cursor: pointer;
   padding: .6rem;
@@ -364,7 +392,7 @@ body {
 }
 
 .pos-item-photo {
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 4 / 3;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -372,9 +400,11 @@ body {
   border-radius: 8px;
   background: var(--tblr-bg-surface-secondary, #f6f7f9);
   color: var(--tblr-secondary);
-  font-size: 1.6rem;
+  font-size: 1.4rem;
   overflow: hidden;
 }
+
+.pos-item-photo > i { opacity: .5; }
 
 .pos-item-photo img {
   width: 100%;
@@ -576,3 +606,74 @@ body {
 }
 
 .photo-drop i { font-size: 1.8rem; }
+
+
+/* ==========================================================================
+   Graphiques
+   ========================================================================== */
+
+/* Chiffres alignés verticalement dans les vues tableau des graphiques. */
+.tabulaire td,
+.tabulaire th { font-variant-numeric: tabular-nums; }
+
+/* Légende chiffrée de l'anneau : la valeur reste lisible sans distinguer
+   les couleurs et sans passer par le survol. */
+.legende-viz {
+  margin: .5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legende-viz li {
+  display: flex;
+  align-items: baseline;
+  gap: .5rem;
+  padding: .4rem 0;
+  border-top: 1px solid var(--tblr-border-color);
+  font-size: .82rem;
+}
+
+.legende-puce {
+  flex: 0 0 auto;
+  width: .625rem;
+  height: .625rem;
+  border-radius: 50%;
+  transform: translateY(1px);
+}
+
+.legende-nom {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--tblr-secondary);
+}
+
+.legende-valeur {
+  flex: 0 0 auto;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--tblr-body-color);
+}
+
+.legende-valeur small {
+  margin-left: .3rem;
+  font-weight: 400;
+  color: var(--tblr-secondary);
+}
+
+/* Infobulles ApexCharts alignées sur le reste de l'interface */
+.apexcharts-tooltip.apexcharts-theme-light {
+  border: 1px solid var(--tblr-border-color);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .10);
+}
+
+.apexcharts-tooltip-title {
+  background: var(--tblr-bg-surface-secondary, #f6f7f9) !important;
+  border-bottom: 1px solid var(--tblr-border-color) !important;
+  font-weight: 600;
+}
+
+/* Les graphiques ne doivent jamais déborder de leur carte sur petit écran. */
+.panel .apexcharts-canvas { max-width: 100%; }

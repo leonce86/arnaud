@@ -12,12 +12,14 @@ et sauvegarde de la base de données.
 | Base de données | **MySQL / MariaDB** |
 | Interface | **HTML5**, **CSS3**, **JavaScript** (sans framework) |
 | Template | **[Tabler](https://tabler.io)** — thème d'administration libre (MIT), basé sur Bootstrap 5 |
+| Graphiques | **[ApexCharts](https://apexcharts.com)** (MIT) |
 | Icônes | **Bootstrap Icons** (MIT) |
 | Rapports PDF | **FPDF** |
 
-Tabler, Bootstrap et les icônes sont **servis depuis le dossier `assets/vendor/`**
-et non depuis un CDN : l'application reste utilisable même sans connexion
-internet, ce qui compte quand le réseau de la boutique est instable.
+Tabler, ApexCharts, Bootstrap et les icônes sont **servis depuis le dossier
+`assets/vendor/`** et non depuis un CDN : l'application reste utilisable même
+sans connexion internet, ce qui compte quand le réseau de la boutique est
+instable.
 
 ## 2. Installation
 
@@ -58,8 +60,10 @@ disparaît de lui-même une fois le mot de passe modifié.
 
 - **Tableau de bord** : ventes du jour et du mois, **valeur actuelle du stock**
   (au prix de vente, avec le coût d'achat et la marge encore en rayon),
-  **bénéfice du mois** et **bénéfice total cumulé**, alertes de stock bas et
-  dernières ventes.
+  **bénéfice du mois** et **bénéfice total cumulé**, puis quatre graphiques :
+  chiffre d'affaires et bénéfice sur 12 mois, répartition de la valeur du stock
+  par catégorie, dépenses des 6 derniers mois et articles les plus vendus.
+  Enfin les alertes de stock bas et les dernières ventes.
 - **Catégories** : création, modification, suppression vers la corbeille,
   sélecteur d'icônes. 12 catégories pré-remplies adaptées à une quincaillerie.
 - **Matériel disponible** : articles avec photo, prix d'achat et de vente,
@@ -70,7 +74,8 @@ disparaît de lui-même une fois le mot de passe modifié.
 - **Inventaire des ventes** : historique filtrable par période avec le total et
   le détail de chaque vente.
 - **Comptabilité** : dépenses, chiffre d'affaires, coût des marchandises
-  vendues et bénéfice net par mois.
+  vendues et bénéfice net par mois, avec le bénéfice net des 6 derniers mois
+  en colonnes et la répartition des dépenses du mois par catégorie.
 - **Corbeille** : les éléments supprimés sont conservés 1 an et restaurables ;
   la purge définitive est automatique.
 - **Sauvegarde / Restauration** : export SQL et rapport PDF téléchargeables,
@@ -106,7 +111,23 @@ disparaît de lui-même une fois le mot de passe modifié.
 - `config/config.local.php` contient les identifiants et n'est pas suivi par
   Git : il ne part ni dans un dépôt, ni dans une archive partagée.
 
-## 7. Structure du projet
+## 7. Lisibilité des graphiques
+
+Les couleurs des graphiques ne sont pas choisies au hasard :
+
+- les teintes sont attribuées dans un **ordre fixe**, jamais recyclées, et
+  l'écart perçu entre deux teintes voisines a été mesuré pour rester lisible
+  en cas de daltonisme (protanopie, deutéranopie, tritanopie) ;
+- trois de ces teintes passent sous le rapport de contraste de 3:1 sur fond
+  blanc : les graphiques concernés portent donc une **légende chiffrée** et
+  chaque carte propose une **vue tableau** (bouton en haut à droite), pour
+  qu'aucune valeur ne repose sur la seule couleur ni sur le survol ;
+- l'anneau se limite à **six parts** — au-delà, les tranches deviennent
+  illisibles, le reste est regroupé sous « Autres » ;
+- une seule échelle par graphique : jamais deux axes verticaux, qui font
+  apparaître des corrélations inexistantes.
+
+## 8. Structure du projet
 
 ```
 quincaillerie/
@@ -114,7 +135,8 @@ quincaillerie/
 ├── assets/
 │   ├── css/style.css          Styles métier posés sur Tabler
 │   ├── js/script.js           JS partagé (CSRF, notifications)
-│   └── vendor/                Tabler, Bootstrap JS, Bootstrap Icons (locaux)
+│   ├── js/graphiques.js       Graphiques et vues tableau
+│   └── vendor/                Tabler, ApexCharts, Bootstrap, icônes (locaux)
 ├── config/
 │   ├── database.php           Configuration et connexion PDO
 │   └── config.local.exemple.php  Modèle à copier en config.local.php
@@ -141,7 +163,7 @@ quincaillerie/
 └── cron_backup.php            Sauvegarde automatique par email (CRON)
 ```
 
-## 8. Notes techniques
+## 9. Notes techniques
 
 - Le rapport PDF nécessite l'extension PHP **mbstring** (activée par défaut
   presque partout).
@@ -149,6 +171,6 @@ quincaillerie/
   comme **cron-job.org** pointant vers
   `https://votresite.com/cron_backup.php?cle=VOTRE_CLE`, ou effectuez la
   sauvegarde manuellement depuis la page « Sauvegarde ».
-- Licences des composants inclus : Tabler (MIT), Bootstrap (MIT),
-  Bootstrap Icons (MIT), FPDF (licence permissive). Les fichiers `LICENSE`
-  correspondants sont dans `assets/vendor/`.
+- Licences des composants inclus : Tabler (MIT), ApexCharts (MIT),
+  Bootstrap (MIT), Bootstrap Icons (MIT), FPDF (licence permissive). Les
+  fichiers `LICENSE` correspondants sont dans `assets/vendor/`.
